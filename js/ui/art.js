@@ -57,18 +57,20 @@ export function lockScreenArt(st, session) {
   </div>`;
 }
 
-/** Step pictures for "Add to Home Screen" in Safari on iOS 26. */
+/**
+ * "Add to Home Screen" in Safari on iOS 26, as four short lines. They must fit on one screen
+ * together with Safari's bottom bar: scrolling makes Safari shrink that bar and hide its •••
+ * button, which is the first thing to tap.
+ */
 export function installSteps() {
   const steps = [
-    ['Tap the <b>•••</b> button', 'In Safari’s bottom bar, next to the address.', html`<div class="mini mini-bar"><span class="mini-pill">${icon('chevL')}</span><span class="mini-addr">kept</span><span class="mini-pill is-hot">${icon('dots')}</span></div>`],
-    ['Tap <b>Share</b>', '', html`<div class="mini mini-menu"><span class="is-hot">${icon('share')} Share</span><span>${icon('bookmark')} Add to Bookmarks</span></div>`],
-    ['Tap <b>View More</b>, then <b>Add to Home Screen</b>', 'Keep “Open as Web App” switched on, then tap Add.', html`<div class="mini mini-menu"><span>${icon('dots')} View More</span><span class="is-hot">${icon('addSquare')} Add to Home Screen</span></div>`],
-    ['Open <b>Kept</b> from your Home Screen', 'It opens full screen, like an app, and finishes setting up there.', html`<div class="mini mini-home"><span class="mini-icon"></span><span>Kept</span></div>`],
+    html`Tap <span class="key is-hot">•••</span> next to the web address`,
+    html`Tap <b>${icon('share')} Share</b>`,
+    html`Tap <b>View More</b>, then <b>${icon('addSquare')} Add to Home Screen</b>`,
+    html`Tap <b>Add</b>, then open <b>Kept</b> from your Home Screen`,
   ];
-  return html`<ol class="steps">${steps.map(([t, sub, pic], i) => html`<li class="step">
-    <span class="step-n">${i + 1}</span>
-    <span class="step-text"><span class="step-title">${raw(t)}</span>${sub ? html`<span class="step-sub">${sub}</span>` : ''}</span>
-    <span class="step-pic">${pic}</span></li>`)}</ol>`;
+  return html`<ol class="steps">${steps.map((text, i) => html`<li class="step">
+    <span class="step-n" aria-hidden="true">${i + 1}</span><span class="step-text">${text}</span></li>`)}</ol>`;
 }
 
 /** The iPhone Settings screen to look for, simplified. */

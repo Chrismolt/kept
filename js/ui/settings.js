@@ -8,7 +8,7 @@ import { icon, skyAt, starsSVG, toast, confirmSheet, switchInput } from './kit.j
 import { calendarCard } from './plan.js';
 import { ringsText, shareSheet, persistentGuide, installSheet } from './sheets.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 const seg = (label, key, value, opts) => {
   const i = Math.max(0, opts.findIndex(([v]) => v === value));

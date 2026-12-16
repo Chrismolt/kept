@@ -338,7 +338,6 @@ export function persistentGuide() {
 export function installSheet() {
   sheet({
     label: 'Put Kept on your Home Screen',
-    cls: 'sheet--tall',
     render: () => html`${head('Home Screen')}
       <p class="sheet-lead">Put Kept on your Home Screen. It opens full screen, like an app.</p>
       ${installSteps()}

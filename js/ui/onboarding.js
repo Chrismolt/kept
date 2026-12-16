@@ -32,10 +32,11 @@ export function steps(ui) {
 
 const dots = (n, i) => html`<div class="ob-dots" aria-hidden="true">${Array.from({ length: n }, (_, k) => html`<i class="${k === i ? 'is-on' : k < i ? 'is-past' : ''}"></i>`)}</div>`;
 
-function frame(ui, list, body, { art = '', back = true, tone = null } = {}) {
+/* fit: the step must fit on one screen without scrolling (a small sky, buttons at the bottom). */
+function frame(ui, list, body, { art = '', back = true, tone = null, fit = false } = {}) {
   const i = Math.min(ui.ob.i, list.length - 1);
   const sky = skyAt(now());
-  return html`<div class="ob" data-step="${list[i]}" data-key="ob-${list[i]}">
+  return html`<div class="ob${fit ? ' ob--fit' : ''}" data-step="${list[i]}" data-key="ob-${list[i]}">
     <div class="ob-sky" style="--sky-top:${tone?.[0] || sky.top};--sky-bot:${tone?.[1] || sky.bot}">
       ${starsSVG(tone ? 0 : sky.night)}
       <div class="ob-top">
@@ -92,7 +93,7 @@ export function renderOnboarding(ctx) {
           <div class="ob-actions">
             <button type="button" class="btn btn--primary btn--xl" data-action="obInstalled">${icon('check')}<span>Done, it’s on my Home Screen</span></button>
             <button type="button" class="btn btn--plain" data-action="obNext">Continue in Safari instead</button>
-          </div>`}`, { art: html`<div class="art-home" aria-hidden="true"><span class="art-home-icon"></span><span>Kept</span></div>` });
+          </div>`}`, { art: html`<div class="art-home art-home--small" aria-hidden="true"><span class="art-home-icon"></span><span>Kept</span></div>`, fit: true });
   }
 
   if (step === 'name') {
