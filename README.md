@@ -21,6 +21,8 @@ also work when Kept is closed.
   also keeps a move-over part there (`h`: setup done, reminders' state, settings, recent ticks), and
   the installed app takes it over when it first opens, so nothing is asked twice. Plan links from
   "Share your plan" never carry it; a Safari page opened from someone else's address drops it.
+  iPhone and iPad get no web app manifest (it is linked from `main.js` elsewhere): with one, Safari
+  put an earlier address of the page on the Home Screen icon instead of the current one.
 - **History**: a month of rings (one segment per time of day), runs of complete days, and
   per-time rates. Any day can be corrected afterwards.
 
@@ -43,7 +45,8 @@ Useful URL switches: `?demo` (separate sample data), `?at=HH:MM` (pretend it is 
 
 1. **Alerts that stop when taken.** Calendar alarms ring on schedule whether or not the time was
    marked as taken. Web Push (iPhone, iOS 16.4+, Home Screen apps) from a small server would let
-   reminders repeat until "Took them all" and then stop.
+   reminders repeat until "Took them all" and then stop. Check first whether iPhone needs the web app
+   manifest for it: Kept leaves it out there (see Setup links).
 2. **Native wrapper** (Capacitor) for local notifications with actions ("Taken" on the lock screen),
    widgets and App Store distribution. The `js/domain` layer carries over unchanged.
 3. **Sync and a helper's view**: replace `store.js` with a synced backend so a partner or carer

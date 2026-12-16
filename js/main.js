@@ -241,6 +241,10 @@ function boot() {
     st.calendar.sig = calendarSig(st);
     setState(st);
   }
+  // Android and computers install Kept from the web app manifest. iPhone and iPad get none: with
+  // one, Safari put an earlier address of the page on the Home Screen icon, not the current one
+  // that syncSetupHash keeps. The Apple tags in index.html give the icon its name and picture.
+  if (!isIOS) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
   root.classList.toggle('native-switch', 'switch' in HTMLInputElement.prototype);
   root.classList.toggle('ios', isIOS);
   root.classList.toggle('standalone', isStandalone());

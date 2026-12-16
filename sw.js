@@ -1,5 +1,5 @@
 /* Kept service worker — offline app shell + the calendar file the iPhone imports. */
-const VERSION = 'kept-1.0.2';
+const VERSION = 'kept-1.0.3';
 const DEV = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 const SCOPE = self.registration.scope;
 const CORE = [
