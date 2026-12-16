@@ -30,6 +30,18 @@ export function steps(ui) {
   return out;
 }
 
+/**
+ * The screen on show: the step, or the second screen of the Home Screen and reminders steps
+ * (once Kept is added, once the calendar file is sent). Called after renderOnboarding, which
+ * keeps ui.ob.i in range; main.js starts each new screen at the top of the page.
+ */
+export function obScreen(ui) {
+  const step = steps(ui)[ui.ob.i];
+  if (step === 'install' && ui.ob.installed) return 'install-open';
+  if (step === 'remind' && ui.ob.calSent) return 'remind-check';
+  return step;
+}
+
 const dots = (n, i) => html`<div class="ob-dots" aria-hidden="true">${Array.from({ length: n }, (_, k) => html`<i class="${k === i ? 'is-on' : k < i ? 'is-past' : ''}"></i>`)}</div>`;
 
 /* fit: the step must fit on one screen without scrolling (a small sky, buttons at the bottom). */

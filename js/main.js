@@ -15,7 +15,7 @@ import { renderToday } from './ui/today.js';
 import { renderPlan } from './ui/plan.js';
 import { renderHistory, shiftMonth } from './ui/history.js';
 import { renderSettings, settingsActions, settingsInputs, settingsChanges } from './ui/settings.js';
-import { renderOnboarding, onboardingActions, onboardingInputs } from './ui/onboarding.js';
+import { renderOnboarding, onboardingActions, onboardingInputs, obScreen } from './ui/onboarding.js';
 import { editSupp, editSession, addTo, calendarSheet, daySheet, newPlanSheet, installSheet, eventLink } from './ui/sheets.js';
 import { markDone, tickItem, skip, finishPartial, clearRecord, feedback } from './ui/ops.js';
 
@@ -72,7 +72,8 @@ function render() {
       (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
     }
   }
-  const key = onboarding ? 'ob' : ui.tab;
+  // A new screen starts at the top of the page: a tab, or a step of the first run.
+  const key = onboarding ? `ob-${obScreen(ui)}` : ui.tab;
   if (key !== shownTab) {
     shownTab = key;
     window.scrollTo(0, 0);

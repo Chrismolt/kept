@@ -1352,12 +1352,18 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 .pv-pills { display: flex; flex-wrap: wrap; gap: 3px; }
 
 /* ═════════════ Onboarding ═════════════ */
-.ob { display: flex; flex-direction: column; min-height: 100dvh; }
+/* A step fills the screen, and its picture takes only the room the words and buttons leave: on
+   a short screen, or where a step has more to show, the picture gets smaller or is left out, so
+   nothing hides under the buttons pinned at the bottom. If even that is not enough (a large Text
+   Size), the page scrolls. 100svh is the height with Safari's bar shown: a step keeps its size
+   while that bar shrinks and comes back. The Home Screen app has no such bar, but there svh
+   also leaves out the status bar (20 points on an iPhone SE), so there a step takes 100dvh. */
+.ob { display: flex; flex-direction: column; min-height: 100svh; }
+html.standalone .ob { min-height: 100dvh; }
 .ob-sky {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  min-height: 300px;
   padding: calc(env(safe-area-inset-top) + 8px) 16px 46px;
 }
 .ob-top {
@@ -1387,7 +1393,10 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 .ob-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .34); }
 .ob-dots i.is-past { background: rgba(255, 255, 255, .7); }
 .ob-dots i.is-on { width: 22px; background: #fff; animation: dot-grow .5s var(--spring) both; }
-.ob-art { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; padding: 14px 0 6px; }
+/* The picture's room. It is a size container, so the picture asks for no room of its own and the
+   room is what the step leaves (the sizes that fit it are with the pictures, below). The
+   padding keeps the picture 4 points below the middle, as before, at less cost to that room. */
+.ob-art { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 8px 0 0; container: ob-art / size; }
 .ob-body {
   position: relative;
   z-index: 2;
@@ -1451,11 +1460,11 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 /* A step the page must never scroll on: the Home Screen steps in Safari, where scrolling the
    page makes Safari shrink its bar and hide the Share or ••• button, the first thing to tap.
    The screen is exactly as tall as the window and spare room goes to the sky. On a short
-   window (an iPhone SE in Safari leaves about 570 points) the picture goes and the title and
+   window (an iPhone SE in Safari leaves 495 to 549 points) the picture goes and the title and
    spacing tighten, so all of it still fits. If the text cannot fit even so (a large Text
    Size), only the text scrolls, inside, under the pinned buttons: the page never moves. */
 .ob--fit { height: 100dvh; }
-.ob--fit .ob-sky { min-height: 0; padding-bottom: 42px; }
+.ob--fit .ob-sky { padding-bottom: 42px; }
 .ob--fit .ob-art { padding: 2px 0 0; }
 .ob--fit .ob-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-height: 640px) {
@@ -1665,6 +1674,24 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 .as-val { display: flex; align-items: center; gap: 2px; color: var(--as-ink-3); }
 .as-row.is-hot .as-val { color: var(--brand-ink); font-weight: 700; }
 .as-val .i { width: 13px; height: 13px; stroke-width: 2.4; }
+
+/* A welcome step's picture in the room the step leaves it (.ob-art): at full size where it fits,
+   smaller where only that fits, and left out below that. Pictures with words in them stop at
+   three quarters, where the words stay readable. The numbers are the pictures' full heights. */
+@container ob-art (height < 230px) { .art-welcome { zoom: .75; } }
+@container ob-art (height < 173px) { .art-welcome { zoom: .5; } }
+@container ob-art (height < 115px) { .art-welcome { display: none; } }
+@container ob-art (height < 220px) { .art-lock { zoom: .75; } }
+@container ob-art (height < 165px) { .art-lock { display: none; } }
+@container ob-art (height < 279px) { .art-settings { zoom: .75; } }
+@container ob-art (height < 210px) { .art-settings { display: none; } }
+@container ob-art (height < 152px) { .art-ready { zoom: .75; } }
+@container ob-art (height < 114px) { .art-ready { zoom: .5; } }
+@container ob-art (height < 76px) { .art-ready { display: none; } }
+@container ob-art (height < 124px) { .art-hello, .art-clock { zoom: .75; } }
+@container ob-art (height < 93px) { .art-hello, .art-clock { zoom: .5; } }
+@container ob-art (height < 62px) { .art-hello, .art-clock { display: none; } }
+@container ob-art (height < 78px) { .art-home { display: none; } }
 
 /* "Add to Home Screen" steps: three short steps in one card, so they fit on one screen
    together with Safari's bar (see installSteps). */
