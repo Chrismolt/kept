@@ -58,19 +58,22 @@ export function lockScreenArt(st, session) {
 }
 
 /**
- * "Add to Home Screen" in Safari on iOS 26, as four short lines. They must fit on one screen
- * together with Safari's bottom bar: scrolling makes Safari shrink that bar and hide its •••
- * button, which is the first thing to tap.
+ * "Add to Home Screen" in Safari, as three short steps that hold in every Safari layout. The
+ * Share button is in Safari's bar (older iPhones, iPad, the Bottom and Top layouts of iOS 26)
+ * or behind ••• (the compact bar of iOS 26). Add to Home Screen is further down the share
+ * sheet, or under View More on iOS 26. The steps must fit on one screen together with Safari's
+ * bar: scrolling makes Safari shrink that bar and hide its buttons, the first thing to tap.
  */
 export function installSteps() {
   const steps = [
-    html`Tap <span class="key is-hot">•••</span> next to the web address`,
-    html`Tap <b>${icon('share')} Share</b>`,
-    html`Tap <b>View More</b>, then <b>${icon('addSquare')} Add to Home Screen</b>`,
-    html`Tap <b>Add</b>, then open <b>Kept</b> from your Home Screen`,
+    [html`Tap <span class="key is-hot">${icon('share')}</span> <b>Share</b>`,
+      html`No Share button? Tap <span class="key">•••</span> first.`],
+    [html`Tap <b>${icon('addSquare')} Add to Home Screen</b>`,
+      html`Not in the list? Scroll down, or tap <b>View More</b>.`],
+    [html`Tap <b>Add</b>, then open <b>Kept</b> from your Home Screen`],
   ];
-  return html`<ol class="steps">${steps.map((text, i) => html`<li class="step">
-    <span class="step-n" aria-hidden="true">${i + 1}</span><span class="step-text">${text}</span></li>`)}</ol>`;
+  return html`<ol class="steps">${steps.map(([text, hint], i) => html`<li class="step">
+    <span class="step-n" aria-hidden="true">${i + 1}</span><span class="step-text">${text}${hint ? html`<small class="step-hint">${hint}</small>` : ''}</span></li>`)}</ol>`;
 }
 
 /** The iPhone Settings screen to look for, simplified. */

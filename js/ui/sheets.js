@@ -336,6 +336,9 @@ export function persistentGuide() {
 }
 
 export function installSheet() {
+  // Once the page is scrolled down, Safari shrinks its bar and hides the Share and ••• buttons
+  // that the steps start with. Back at the top of the page, Safari shows them again.
+  window.scrollTo(0, 0);
   sheet({
     label: 'Put Kept on your Home Screen',
     render: () => html`${head('Home Screen')}

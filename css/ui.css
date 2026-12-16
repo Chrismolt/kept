@@ -1449,7 +1449,7 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 .ob .steps { background: var(--card); box-shadow: var(--shadow-1); }
 .ob .key { background: var(--fill); }
 /* A step the page must never scroll on: the Home Screen steps in Safari, where scrolling the
-   page makes Safari shrink its bottom bar and hide the ••• button, the first thing to tap.
+   page makes Safari shrink its bar and hide the Share or ••• button, the first thing to tap.
    The screen is exactly as tall as the window and spare room goes to the sky. On a short
    window (an iPhone SE in Safari leaves about 570 points) the picture goes and the title and
    spacing tighten, so all of it still fits. If the text cannot fit even so (a large Text
@@ -1666,8 +1666,8 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 .as-row.is-hot .as-val { color: var(--brand-ink); font-weight: 700; }
 .as-val .i { width: 13px; height: 13px; stroke-width: 2.4; }
 
-/* "Add to Home Screen" steps: four short lines in one card, so they fit on one screen
-   together with Safari's bottom bar (see installSteps). */
+/* "Add to Home Screen" steps: three short steps in one card, so they fit on one screen
+   together with Safari's bar (see installSteps). */
 .steps { display: flex; flex-direction: column; margin-bottom: 14px; padding: 2px 14px; border-radius: 20px; background: var(--fill); }
 .step { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 0; }
 .step + .step { border-top: .5px solid var(--line); }
@@ -1685,7 +1685,9 @@ button.day:active { transform: scale(.9); background: var(--fill); }
 .step-text { min-width: 0; font-size: var(--t-sub); line-height: 1.35; }
 .step-text b { font-weight: 750; white-space: nowrap; }
 .step-text .i { width: 1.1em; height: 1.1em; vertical-align: -.2em; stroke-width: 2.1; }
-/* Safari's ••• button, drawn as a small key inside the text */
+.step-hint { display: block; margin-top: 2px; font-size: var(--t-foot); line-height: 1.3; color: var(--ink-3); }
+.step-hint .key { min-width: 30px; height: 18px; padding: 0 6px; color: var(--ink); }
+/* Safari's buttons (Share, •••), drawn as small keys inside the text */
 .key {
   display: inline-grid;
   place-items: center;
