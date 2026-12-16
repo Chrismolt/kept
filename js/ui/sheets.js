@@ -341,7 +341,7 @@ export function installSheet() {
     render: () => html`${head('Home Screen')}
       <p class="sheet-lead">Put Kept on your Home Screen. It opens full screen, like an app.</p>
       ${installSteps()}
-      <p class="fine">Your plan travels with the page, so it is ready there.</p>
+      <p class="fine">Your plan, reminders and ticks come along.</p>
       <button type="button" class="btn btn--primary btn--lg" data-sa="close">Got it</button>`,
     onAction: (a, _el, _ev, api) => { if (a === 'close') api.close(); },
   });

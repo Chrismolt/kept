@@ -17,7 +17,10 @@ also work when Kept is closed.
   For alerts that stay on screen: Settings → Notifications → Calendar → Banner Style → Persistent.
 - **Setup links**: `#setup=<code>` holds a whole plan (no history), deflate-compressed and
   base64url-encoded. Opening one sets up a new phone in one step. On iPhone the current plan is also
-  kept in the address, so "Add to Home Screen" carries it into the installed app.
+  kept in the address, so "Add to Home Screen" carries it into the installed app. Once set up, Safari
+  also keeps a move-over part there (`h`: setup done, reminders' state, settings, recent ticks), and
+  the installed app takes it over when it first opens, so nothing is asked twice. Plan links from
+  "Share your plan" never carry it; a Safari page opened from someone else's address drops it.
 - **History**: a month of rings (one segment per time of day), runs of complete days, and
   per-time rates. Any day can be corrected afterwards.
 

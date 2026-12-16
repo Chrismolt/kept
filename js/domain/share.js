@@ -7,15 +7,23 @@
  *     p:[[name, form, color, note, rx]],          supplements
  *     s:[[name, 'HH:MM', icon, [[p-index, qty]]]], sessions
  *     r:[nagEvery, nagCount],                      repeat alerts
- *     c:calId }                                    optional; sessions may carry their id as a 5th field
+ *     c:calId,                                     optional; sessions may carry their id as a 5th field
+ *     h:{…} }                                      optional; moving from Safari to the Home Screen (handoffPayload)
  * Code: 'z' + base64url(deflate-raw(JSON)), or 'j' + base64url(JSON) where compression is missing.
  */
 import { b64urlEncode, b64urlDecode, deflate, inflate } from '../core/bytes.js';
 import { FORMS, ICONS, emptyState, orderedSessions, sortedSupps } from './model.js';
+import { HANDLED, fromKey } from './schedule.js';
+import { calendarSig, calendarState } from './calendar.js';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const ID = /^[A-Za-z0-9_-]{4,24}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const SIG = /^[0-9a-z]{0,16}$/; // calendarSig: a 32-bit fingerprint in base 36
+const TIP = /^[a-z][A-Za-z]{0,19}$/;
+const THEMES = ['system', 'light', 'dark'];
+const STATUS = ['', ...HANDLED];
 
 export function newSetupId() {
   const r = crypto.getRandomValues(new Uint32Array(2));
@@ -40,6 +48,83 @@ export function planPayload(st, id) {
     r: [st.settings.nagEvery, st.settings.nagCount],
     c: st.meta.calId,
   };
+}
+
+/**
+ * Moving from Safari to the Home Screen on the same iPhone. The Home Screen app gets storage of
+ * its own, so once set up, Safari's Kept keeps this next to the plan in its address (main.js),
+ * and the app takes it over when it first opens (applyHandoff): setup done, the reminders'
+ * state, settings, tips seen, when each time started, and the ticks of the last `days` days
+ * that have any. Links from "Share your plan" never carry it.
+ * Moments are whole seconds. Times and items are positions in the plan's s (and in each time's
+ * items), so the ids the Home Screen app gives them line up.
+ *   a: createdAt          w: [since], one per time      e: [sound, haptics, theme, dayStart, badge]
+ *   t: [tip seen]         c: 0 | [addedAt, seq, inSync, sig, [[id, name, 'HH:MM']] removed]
+ *   l: [['YYYY-MM-DD', [[time, status, at, [item | [item, ts]]]]]]   (a bare item was ticked at `at`)
+ */
+export const LOG_DAYS = 62;
+const sec = (ms) => Math.round((ms || 0) / 1000);
+
+export function handoffPayload(st, days = LOG_DAYS) {
+  const sessions = orderedSessions(st);
+  const items = sessions.map((s) => s.items.filter((e) => st.supps[e.sid])); // as in planPayload
+  const all = Object.keys(st.log).filter((k) => DAY.test(k)).sort();
+  const keys = all.slice(-days);
+  // When older ticks stay behind, the history starts at the first day that travels,
+  // so the Home Screen app doesn't count those older days as missed.
+  const floor = keys.length < all.length ? fromKey(keys[0]).setHours(st.settings.dayStart, 0, 0, 0) : 0;
+  const from = (ms) => sec(Math.max(ms || 0, floor));
+  const { calendar: cal, settings: set } = st;
+  const inSync = calendarState(st) === 'ok';
+  return {
+    a: from(st.createdAt),
+    w: sessions.map((s) => from(s.since)),
+    e: [set.sound ? 1 : 0, set.haptics ? 1 : 0, set.theme, set.dayStart, set.badge ? 1 : 0],
+    t: Object.keys(st.meta.tipsSeen || {}).filter((k) => st.meta.tipsSeen[k] && TIP.test(k)),
+    c: cal.addedAt
+      ? [sec(cal.addedAt), cal.seq || 0, inSync ? 1 : 0, inSync ? '' : cal.sig || '', (cal.removed || []).map((x) => [x.id, x.name, x.time])]
+      : 0,
+    l: keys.map((key) => [key, sessions.flatMap((s, si) => {
+      const rec = st.log[key][s.id];
+      if (!rec) return [];
+      const status = HANDLED.has(rec.st) && rec.at ? rec.st : '';
+      const at = status ? sec(rec.at) : 0;
+      const ticks = items[si].flatMap((e, j) => {
+        const ts = sec(rec.it?.[e.id]);
+        if (!ts) return [];
+        return ts === at ? [j] : [[j, ts]];
+      });
+      return status || ticks.length ? [[si, status, at, ticks]] : [];
+    })]).filter(([, recs]) => recs.length),
+  };
+}
+
+/** The Home Screen app's first start: the plan as applySetup made it, then everything else Safari's Kept had. */
+export function applyHandoff(base, h) {
+  const st = structuredClone(base);
+  const ms = (s) => s * 1000;
+  const [sound, haptics, theme, dayStart, badge] = h.e;
+  Object.assign(st.settings, { sound: !!sound, haptics: !!haptics, theme, dayStart, badge: !!badge });
+  st.createdAt = ms(h.a);
+  st.sessions.forEach((s, i) => { if (h.w[i]) s.since = ms(h.w[i]); });
+  st.log = {};
+  for (const [key, recs] of h.l) {
+    for (const [si, status, at, ticks] of recs) {
+      const s = st.sessions[si];
+      const rec = status ? { st: status, at: ms(at) } : {};
+      if (ticks.length) rec.it = Object.fromEntries(ticks.map((x) => (Array.isArray(x) ? [s.items[x[0]].id, ms(x[1])] : [s.items[x].id, ms(at)])));
+      if (rec.st || rec.it) (st.log[key] ||= {})[s.id] = rec;
+    }
+  }
+  if (h.c) {
+    const [addedAt, seq, inSync, sig, removed] = h.c;
+    st.calendar = { addedAt: ms(addedAt), sig, seq, removed: removed.map(([id, name, time]) => ({ id, name, time })) };
+    // In step with Calendar back in Safari, so in step here too: same times, same events.
+    if (inSync) st.calendar.sig = calendarSig(st);
+  }
+  st.meta.onboarded = true;
+  st.meta.tipsSeen = Object.fromEntries(h.t.map((k) => [k, true]));
+  return st;
 }
 
 export async function encodeSetup(payload) {
@@ -89,7 +174,53 @@ export function validate(pl) {
   let r = [15, 2];
   if (Array.isArray(pl.r) && int(pl.r[0], 5, 120) && int(pl.r[1], 0, 6)) r = [pl.r[0], pl.r[1]];
   const c = typeof pl.c === 'string' && ID.test(pl.c) ? pl.c : null;
-  return { k: 'kept', v: 1, id: pl.id, n: clean(pl.n, 40), p, s, r, c };
+  const out = { k: 'kept', v: 1, id: pl.id, n: clean(pl.n, 40), p, s, r, c };
+  if (pl.h !== undefined) {
+    // Anything off here drops only the move-over part: the plan itself still works.
+    try { out.h = validHandoff(pl.h, s); } catch (err) { console.warn(err); }
+  }
+  return out;
+}
+
+const secs = (v) => Number.isInteger(v) && v >= 1e9 && v < 5e9; // 2001 to 2128, in seconds
+const flag = (v) => v === 0 || v === 1;
+
+/** Checks the Safari-to-Home-Screen part against the plan it came with. */
+function validHandoff(h, s) {
+  const bad = (why) => { throw new Error(`Invalid move-over: ${why}`); };
+  if (!h || typeof h !== 'object' || Array.isArray(h)) bad('kind');
+  if (!secs(h.a)) bad('created');
+  if (!Array.isArray(h.w) || h.w.length !== s.length || !h.w.every((v) => v === 0 || secs(v))) bad('since');
+  const e = h.e;
+  if (!Array.isArray(e) || e.length !== 5 || !flag(e[0]) || !flag(e[1]) || !THEMES.includes(e[2]) || !int(e[3], 0, 5) || !flag(e[4])) bad('settings');
+  if (!Array.isArray(h.t) || h.t.length > 12 || !h.t.every((k) => typeof k === 'string' && TIP.test(k))) bad('tips');
+  let c = 0;
+  if (h.c !== 0) {
+    if (!Array.isArray(h.c) || h.c.length !== 5) bad('calendar');
+    const [addedAt, seq, inSync, sig, removed] = h.c;
+    if (!secs(addedAt) || !int(seq, 0, 1e6) || !flag(inSync) || typeof sig !== 'string' || !SIG.test(sig)) bad('calendar');
+    if (!Array.isArray(removed) || removed.length > 24) bad('removed');
+    c = [addedAt, seq, inSync, sig, removed.map((x) => {
+      if (!Array.isArray(x) || typeof x[0] !== 'string' || !ID.test(x[0]) || typeof x[2] !== 'string' || !TIME.test(x[2])) bad('removed');
+      return [x[0], clean(x[1], 30), x[2]];
+    })];
+  }
+  if (!Array.isArray(h.l) || h.l.length > 400) bad('log');
+  const l = h.l.map((day) => {
+    if (!Array.isArray(day) || typeof day[0] !== 'string' || !DAY.test(day[0]) || !Array.isArray(day[1]) || day[1].length > s.length) bad('day');
+    return [day[0], day[1].map((r) => {
+      if (!Array.isArray(r) || r.length !== 4 || !int(r[0], 0, s.length - 1)) bad('record');
+      const [si, status, at, ticks] = r;
+      const n = s[si][3].length;
+      if (!STATUS.includes(status) || !(status ? secs(at) : at === 0) || !Array.isArray(ticks) || ticks.length > n) bad('record');
+      return [si, status, at, ticks.map((x) => {
+        if (Array.isArray(x) && x.length === 2 && int(x[0], 0, n - 1) && secs(x[1])) return [x[0], x[1]];
+        if (at > 0 && int(x, 0, n - 1)) return x;
+        return bad('tick');
+      })];
+    })];
+  });
+  return { a: h.a, w: [...h.w], e: [...e], t: [...h.t], c, l };
 }
 
 export async function decodeSetup(code) {

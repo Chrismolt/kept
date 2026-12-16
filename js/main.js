@@ -7,7 +7,7 @@ import { html, raw, patch } from './core/dom.js';
 import { now } from './core/time.js';
 import { isIOS, isStandalone, can, reduceMotion, chime, haptic } from './core/platform.js';
 import { overview } from './domain/schedule.js';
-import { decodeSetup, encodeSetup, planPayload, newSetupId, applySetup } from './domain/share.js';
+import { decodeSetup, encodeSetup, planPayload, newSetupId, applySetup, handoffPayload, applyHandoff } from './domain/share.js';
 import { calendarSig } from './domain/calendar.js';
 import { demoState } from './domain/demo.js';
 import { icon, refreshSheets, toast, skyAt } from './ui/kit.js';
@@ -152,8 +152,22 @@ async function readHash() {
     try {
       const pl = await decodeSetup(code);
       const st = getState();
-      if (!st) ui.ob.setup = pl;
-      else if (!st.meta.setups.includes(pl.id)) {
+      if (!st && pl.h && isStandalone()) {
+        // First start on the Home Screen, added from Kept in Safari on this iPhone:
+        // carry on with everything Safari's Kept had, not just the plan.
+        ui.tab = 'today';
+        setState(applyHandoff(applySetup(null, pl, now().getTime()), pl.h));
+        toast('Everything came along from Safari.', { icon: 'check', ms: 5000 });
+      } else if (!st) {
+        ui.ob.setup = pl;
+        if (pl.h) {
+          // Someone else's Safari address: welcome them with the plan alone, and keep only the
+          // plan in the address, so a Home Screen app added from here starts its own setup.
+          const { h, ...plan } = pl;
+          params.set('setup', await encodeSetup(plan));
+          history.replaceState(history.state, '', `#${params}`);
+        }
+      } else if (!st.meta.setups.includes(pl.id)) {
         if (st.meta.onboarded) newPlanSheet(pl);
         else setState(applySetup(st, pl, now().getTime()));
       }
@@ -172,10 +186,12 @@ async function readHash() {
 }
 
 /**
- * In iPhone Safari, keep the current plan in the address, so "Add to Home Screen"
- * (which keeps the address but not Safari's storage) carries the latest plan across,
- * with the same calendar ids. The fragment never reaches any server.
+ * In iPhone Safari, once set up, keep this Kept in the address, so "Add to Home Screen"
+ * (which keeps the address but not Safari's storage) carries it across: the latest plan with
+ * the same calendar ids, and the move-over part (setup done, reminders, settings, recent ticks),
+ * so the Home Screen app opens where Safari left off. The fragment never reaches any server.
  */
+const MAX_CODE = 6000; // characters; a long history sends fewer days of ticks
 let hashTimer = null;
 function syncSetupHash() {
   clearTimeout(hashTimer);
@@ -186,7 +202,12 @@ function syncSetupHash() {
       update((d) => { d.meta.setups.push(newSetupId()); });
       return; // the update re-renders and comes back here
     }
-    const code = await encodeSetup(planPayload(st));
+    const plan = planPayload(st);
+    let code = await encodeSetup({ ...plan, h: handoffPayload(st) });
+    for (const days of [14, 3]) {
+      if (code.length <= MAX_CODE) break;
+      code = await encodeSetup({ ...plan, h: handoffPayload(st, days) });
+    }
     const next = `#setup=${code}`;
     if (location.hash !== next) history.replaceState(history.state, '', next);
   }, 500);
