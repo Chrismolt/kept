@@ -1,0 +1,258 @@
+/* Kept — design tokens and base. Light by default, dark by system or by choice (html[data-theme]). */
+
+@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #2575c8; }
+@property --sky-bot { syntax: '<color>'; inherits: true; initial-value: #b7dcf6; }
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --bg: #F3F1EC;
+  --card: #FFFFFF;
+  --card-2: #FAF9F6;
+  --sheet: #FFFFFF;
+  --fill: rgba(22, 32, 27, .055);
+  --fill-2: rgba(22, 32, 27, .09);
+  --fill-3: rgba(22, 32, 27, .17);
+  --line: rgba(22, 32, 27, .09);
+  --line-strong: rgba(22, 32, 27, .18);
+  --glass: rgba(255, 255, 255, .74);
+  --glass-line: rgba(22, 32, 27, .07);
+  --tab-hi: rgba(30, 122, 90, .11);
+  --seg-thumb: #FFFFFF;
+
+  /* Ink */
+  --ink: #16201B;
+  --ink-2: #4C5751;
+  --ink-3: #7B8580;
+
+  /* Brand and states */
+  --brand: #1E7A5A;
+  --brand-ink: #17684C;
+  --on-brand: #FFFFFF;
+  --brand-soft: #E1F0E8;
+  --due: #E8892B;
+  --due-ink: #A2550C;
+  --due-soft: #FCEBD7;
+  --late: #D9513A;
+  --late-ink: #B03822;
+  --late-soft: #FBE2DC;
+  --partial: #D9A31F;
+  --partial-ink: #8A6400;
+  --partial-soft: #FBF0D2;
+  --skip: #A3AAA6;
+
+  /* Toast */
+  --toast-bg: #18231E;
+  --toast-ink: #F4F7F5;
+  --toast-accent: #7FDDB1;
+
+  /* The iPhone Settings illustration */
+  --as-bg: #F2F2F7;
+  --as-card: #FFFFFF;
+  --as-ink: #000000;
+  --as-ink-2: #3C3C43;
+  --as-ink-3: #8A8A8E;
+  --as-line: rgba(60, 60, 67, .18);
+
+  /* Depth */
+  --shadow-1: 0 1px 2px rgba(20, 32, 26, .05), 0 4px 14px rgba(20, 32, 26, .05);
+  --shadow-2: 0 2px 6px rgba(20, 32, 26, .06), 0 14px 36px rgba(20, 32, 26, .10);
+  --shadow-tab: 0 10px 30px rgba(20, 32, 26, .14), 0 1px 3px rgba(20, 32, 26, .08);
+  --sky-shade: 0;
+
+  /* Shape */
+  --r-card: 22px;
+  --r-hero: 28px;
+
+  /* Type: rem follows the iPhone's text size (Dynamic Type); capped so layouts hold */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --fs: min(1rem, 23px);
+  --t-xs: calc(var(--fs) * .65);
+  --t-cap: calc(var(--fs) * .72);
+  --t-foot: calc(var(--fs) * .79);
+  --t-sub: calc(var(--fs) * .89);
+  --t-body: var(--fs);
+  --t-t3: calc(var(--fs) * 1.18);
+  --t-t2: calc(var(--fs) * 1.32);
+  --t-t1: calc(var(--fs) * 1.62);
+  --t-lg: calc(var(--fs) * 1.95);
+
+  /* Motion */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --spring: cubic-bezier(.34, 1.42, .52, 1);
+  --ease-sheet: cubic-bezier(.22, .95, .3, 1);
+}
+
+/* Dark: by system setting unless the person chose Light, or by choice */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C110F;
+    --card: #161D1A;
+    --card-2: #1B2420;
+    --sheet: #18201C;
+    --fill: rgba(236, 241, 238, .07);
+    --fill-2: rgba(236, 241, 238, .12);
+    --fill-3: rgba(236, 241, 238, .24);
+    --line: rgba(236, 241, 238, .09);
+    --line-strong: rgba(236, 241, 238, .18);
+    --glass: rgba(28, 37, 33, .72);
+    --glass-line: rgba(236, 241, 238, .09);
+    --tab-hi: rgba(52, 179, 129, .17);
+    --seg-thumb: #3A4540;
+    --ink: #ECF1EE;
+    --ink-2: #AEB8B3;
+    --ink-3: #7C8782;
+    --brand: #34B381;
+    --brand-ink: #5FCC9F;
+    --on-brand: #04140D;
+    --brand-soft: rgba(52, 179, 129, .16);
+    --due: #F0A04B;
+    --due-ink: #F6B675;
+    --due-soft: rgba(240, 160, 75, .16);
+    --late: #EE6B53;
+    --late-ink: #F58D79;
+    --late-soft: rgba(238, 107, 83, .17);
+    --partial: #E2B23A;
+    --partial-ink: #EBC566;
+    --partial-soft: rgba(226, 178, 58, .17);
+    --skip: #67716C;
+    --toast-bg: #26312C;
+    --toast-ink: #F4F7F5;
+    --as-bg: #000000;
+    --as-card: #1C1C1E;
+    --as-ink: #FFFFFF;
+    --as-ink-2: #D1D1D6;
+    --as-ink-3: #8D8D93;
+    --as-line: rgba(84, 84, 88, .55);
+    --shadow-1: 0 0 0 1px rgba(255, 255, 255, .045), 0 6px 18px rgba(0, 0, 0, .32);
+    --shadow-2: 0 0 0 1px rgba(255, 255, 255, .05), 0 16px 40px rgba(0, 0, 0, .45);
+    --shadow-tab: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 32px rgba(0, 0, 0, .5);
+    --sky-shade: .2;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0C110F;
+  --card: #161D1A;
+  --card-2: #1B2420;
+  --sheet: #18201C;
+  --fill: rgba(236, 241, 238, .07);
+  --fill-2: rgba(236, 241, 238, .12);
+  --fill-3: rgba(236, 241, 238, .24);
+  --line: rgba(236, 241, 238, .09);
+  --line-strong: rgba(236, 241, 238, .18);
+  --glass: rgba(28, 37, 33, .72);
+  --glass-line: rgba(236, 241, 238, .09);
+  --tab-hi: rgba(52, 179, 129, .17);
+  --seg-thumb: #3A4540;
+  --ink: #ECF1EE;
+  --ink-2: #AEB8B3;
+  --ink-3: #7C8782;
+  --brand: #34B381;
+  --brand-ink: #5FCC9F;
+  --on-brand: #04140D;
+  --brand-soft: rgba(52, 179, 129, .16);
+  --due: #F0A04B;
+  --due-ink: #F6B675;
+  --due-soft: rgba(240, 160, 75, .16);
+  --late: #EE6B53;
+  --late-ink: #F58D79;
+  --late-soft: rgba(238, 107, 83, .17);
+  --partial: #E2B23A;
+  --partial-ink: #EBC566;
+  --partial-soft: rgba(226, 178, 58, .17);
+  --skip: #67716C;
+  --toast-bg: #26312C;
+  --toast-ink: #F4F7F5;
+  --as-bg: #000000;
+  --as-card: #1C1C1E;
+  --as-ink: #FFFFFF;
+  --as-ink-2: #D1D1D6;
+  --as-ink-3: #8D8D93;
+  --as-line: rgba(84, 84, 88, .55);
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, .045), 0 6px 18px rgba(0, 0, 0, .32);
+  --shadow-2: 0 0 0 1px rgba(255, 255, 255, .05), 0 16px 40px rgba(0, 0, 0, .45);
+  --shadow-tab: 0 0 0 1px rgba(255, 255, 255, .06), 0 12px 32px rgba(0, 0, 0, .5);
+  --sky-shade: .2;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ───────────── Base ───────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.35;
+}
+/* On iPhone, take the person's text size from Settings → Display & Brightness → Text Size. */
+html.ios { font: -apple-system-body; font-family: var(--font); line-height: 1.35; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-size: var(--t-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+b, strong { font-weight: 650; }
+small { font-size: inherit; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+button:disabled { cursor: default; }
+input, select, textarea { font: inherit; color: inherit; margin: 0; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 60%, transparent);
+  outline-offset: 2px;
+}
+::selection { background: color-mix(in srgb, var(--brand) 28%, transparent); }
+
+.i {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pill { display: block; flex: none; overflow: visible; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.center { text-align: center; }
+.noscript { padding: 40px 24px; text-align: center; color: var(--ink-2); }
